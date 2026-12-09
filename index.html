@@ -510,8 +510,8 @@
         <div class="fx-controls">
           <div class="mode-pills">
             <button type="button" class="active-pill" data-mode="mesh">Нейросеть</button>
-            <button type="button" class="mode-pills-btn" data-mode="wave">Аудио-волна</button>
-            <button type="button" class="mode-pills-btn" data-mode="matrix">Поток данных</button>
+            <button type="button" data-mode="wave">Аудио-волна</button>
+            <button type="button" data-mode="matrix">Поток данных</button>
           </div>
           <button type="button" id="boostBtn">⚡ Импульс</button>
         </div>
@@ -786,77 +786,81 @@
       statusText.className = "status-line " + cls;
     }
 
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const googleProvider = new GoogleAuthProvider();
-    const githubProvider = new GithubAuthProvider();
+    try {
+      const app = initializeApp(firebaseConfig);
+      const auth = getAuth(app);
+      const googleProvider = new GoogleAuthProvider();
+      const githubProvider = new GithubAuthProvider();
 
-    document.getElementById("loginBtn").addEventListener("click", async () => {
-      const email = document.getElementById("emailInput").value.trim();
-      const pass = document.getElementById("passwordInput").value;
-      if (!email || !pass) return setMsg("Введите email и пароль.", "err");
-      try {
-        await signInWithEmailAndPassword(auth, email, pass);
-        setMsg("");
-      } catch (e) {
-        setMsg("Ошибка: " + e.message, "err");
-      }
-    });
+      document.getElementById("loginBtn").addEventListener("click", async () => {
+        const email = document.getElementById("emailInput").value.trim();
+        const pass = document.getElementById("passwordInput").value;
+        if (!email || !pass) return setMsg("Введите email и пароль.", "err");
+        try {
+          await signInWithEmailAndPassword(auth, email, pass);
+          setMsg("");
+        } catch (e) {
+          setMsg("Ошибка: " + e.message, "err");
+        }
+      });
 
-    document.getElementById("registerBtn").addEventListener("click", async () => {
-      const email = document.getElementById("emailInput").value.trim();
-      const pass = document.getElementById("passwordInput").value;
-      if (!email || pass.length < 6) return setMsg("Введите email и пароль (от 6 символов).", "err");
-      try {
-        await createUserWithEmailAndPassword(auth, email, pass);
-        setMsg("Аккаунт создан!", "ok");
-      } catch (e) {
-        setMsg("Ошибка: " + e.message, "err");
-      }
-    });
+      document.getElementById("registerBtn").addEventListener("click", async () => {
+        const email = document.getElementById("emailInput").value.trim();
+        const pass = document.getElementById("passwordInput").value;
+        if (!email || pass.length < 6) return setMsg("Введите email и пароль (от 6 символов).", "err");
+        try {
+          await createUserWithEmailAndPassword(auth, email, pass);
+          setMsg("Аккаунт создан!", "ok");
+        } catch (e) {
+          setMsg("Ошибка: " + e.message, "err");
+        }
+      });
 
-    document.getElementById("googleBtn").addEventListener("click", async () => {
-      try {
-        await signInWithPopup(auth, googleProvider);
-      } catch (e) {
-        setMsg("Ошибка Google: " + e.message, "err");
-      }
-    });
+      document.getElementById("googleBtn").addEventListener("click", async () => {
+        try {
+          await signInWithPopup(auth, googleProvider);
+        } catch (e) {
+          setMsg("Ошибка Google: " + e.message, "err");
+        }
+      });
 
-    document.getElementById("githubBtn").addEventListener("click", async () => {
-      try {
-        await signInWithPopup(auth, githubProvider);
-      } catch (e) {
-        setMsg("Ошибка GitHub: " + e.message, "err");
-      }
-    });
+      document.getElementById("githubBtn").addEventListener("click", async () => {
+        try {
+          await signInWithPopup(auth, githubProvider);
+        } catch (e) {
+          setMsg("Ошибка GitHub: " + e.message, "err");
+        }
+      });
 
-    document.getElementById("logoutBtn").addEventListener("click", async () => {
-      await signOut(auth);
-      setMsg("Сессия завершена.", "ok");
-    });
+      document.getElementById("logoutBtn").addEventListener("click", async () => {
+        await signOut(auth);
+        setMsg("Сессия завершена.", "ok");
+      });
 
-    onAuthStateChanged(auth, (user) => {
-      if (user) {
-        authFormBlock.style.display = "none";
-        userPanelBlock.style.display = "flex";
-        const prov = user.providerData[0]?.providerId || "email";
-        const label = prov.includes("github") ? "GitHub" : prov.includes("google") ? "Google" : "Email";
-        navStatus.textContent = `Online · ${label}`;
-        document.getElementById("uName").textContent = user.displayName || "ynwwa";
-        document.getElementById("uEmail").textContent = user.email || "Без email";
-        document.getElementById("uUid").textContent = "UID: " + user.uid.slice(0, 14) + "...";
-        document.getElementById("copyUidBtn").onclick = () => navigator.clipboard.writeText(user.uid);
-        const av = document.getElementById("uAvatar");
-        av.innerHTML = user.photoURL
-          ? `<img src="${user.photoURL}" alt="Avatar" />`
-          : (user.displayName || user.email || "Y")[0].toUpperCase();
-      } else {
-        authFormBlock.style.display = "block";
-        userPanelBlock.style.display = "none";
-        navStatus.textContent = "Гость";
-      }
-    });
+      onAuthStateChanged(auth, (user) => {
+        if (user) {
+          authFormBlock.style.display = "none";
+          userPanelBlock.style.display = "flex";
+          const prov = user.providerData[0]?.providerId || "email";
+          const label = prov.includes("github") ? "GitHub" : prov.includes("google") ? "Google" : "Email";
+          navStatus.textContent = `Online · ${label}`;
+          document.getElementById("uName").textContent = user.displayName || "ynwwa";
+          document.getElementById("uEmail").textContent = user.email || "Без email";
+          document.getElementById("uUid").textContent = "UID: " + user.uid.slice(0, 14) + "...";
+          document.getElementById("copyUidBtn").onclick = () => navigator.clipboard.writeText(user.uid);
+          const av = document.getElementById("uAvatar");
+          av.innerHTML = user.photoURL
+            ? `<img src="${user.photoURL}" alt="Avatar" />`
+            : (user.displayName || user.email || "Y")[0].toUpperCase();
+        } else {
+          authFormBlock.style.display = "block";
+          userPanelBlock.style.display = "none";
+          navStatus.textContent = "Гость";
+        }
+      });
+    } catch (err) {
+      setMsg("Ошибка инициализации Firebase: " + err.message, "err");
+    }
   </script>
 </body>
 </html>
