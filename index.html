@@ -510,8 +510,8 @@
         <div class="fx-controls">
           <div class="mode-pills">
             <button type="button" class="active-pill" data-mode="mesh">Нейросеть</button>
-            <button type="button" data-mode="wave">Аудио-волна</button>
-            <button type="button" data-mode="matrix">Поток данных</button>
+            <button type="button" class="mode-pills-btn" data-mode="wave">Аудио-волна</button>
+            <button type="button" class="mode-pills-btn" data-mode="matrix">Поток данных</button>
           </div>
           <button type="button" id="boostBtn">⚡ Импульс</button>
         </div>
@@ -606,7 +606,6 @@
 
   <!-- Interactive Canvas & Theme Script -->
   <script>
-    // Theme Switcher
     document.querySelectorAll(".theme-dot").forEach(dot => {
       dot.addEventListener("click", () => {
         document.querySelectorAll(".theme-dot").forEach(d => d.classList.remove("active"));
@@ -615,7 +614,6 @@
       });
     });
 
-    // HTML5 Canvas Interactive Engine
     const canvas = document.getElementById("fxCanvas");
     const ctx = canvas.getContext("2d");
     const modeLabel = document.getElementById("fxModeLabel");
@@ -768,14 +766,14 @@
       onAuthStateChanged
     } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
-   
     const firebaseConfig = {
-      apiKey: "ВСТАВЬ_СВОЙ_API_KEY",
-      authDomain: "ВСТАВЬ_СВОЙ_PROJECT_ID.firebaseapp.com",
-      projectId: "ВСТАВЬ_СВОЙ_PROJECT_ID",
-      storageBucket: "ВСТАВЬ_СВОЙ_PROJECT_ID.firebasestorage.app",
-      messagingSenderId: "ВСТАВЬ_СВОЙ_SENDER_ID",
-      appId: "ВСТАВЬ_СВОЙ_APP_ID"
+      apiKey: "AIzaSyB_Wk0xcyomCAk3pUtTWmtwCgDLXtI7Tis",
+      authDomain: "ynwwa-nexus.firebaseapp.com",
+      projectId: "ynwwa-nexus",
+      storageBucket: "ynwwa-nexus.firebasestorage.app",
+      messagingSenderId: "93428539723",
+      appId: "1:93428539723:web:8e104c1f0a934a777b88ce",
+      measurementId: "G-P6DBG25XEG"
     };
 
     const statusText = document.getElementById("authStatusText");
@@ -788,80 +786,77 @@
       statusText.className = "status-line " + cls;
     }
 
-    if (firebaseConfig.apiKey.startsWith("ВСТАВЬ_")) {
-    } else {
-      const app = initializeApp(firebaseConfig);
-      const auth = getAuth(app);
-      const googleProvider = new GoogleAuthProvider();
-      const githubProvider = new GithubAuthProvider();
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const googleProvider = new GoogleAuthProvider();
+    const githubProvider = new GithubAuthProvider();
 
-      document.getElementById("loginBtn").addEventListener("click", async () => {
-        const email = document.getElementById("emailInput").value.trim();
-        const pass = document.getElementById("passwordInput").value;
-        if (!email || !pass) return setMsg("Введите email и пароль.", "err");
-        try {
-          await signInWithEmailAndPassword(auth, email, pass);
-          setMsg("");
-        } catch (e) {
-          setMsg("Ошибка: " + e.message, "err");
-        }
-      });
+    document.getElementById("loginBtn").addEventListener("click", async () => {
+      const email = document.getElementById("emailInput").value.trim();
+      const pass = document.getElementById("passwordInput").value;
+      if (!email || !pass) return setMsg("Введите email и пароль.", "err");
+      try {
+        await signInWithEmailAndPassword(auth, email, pass);
+        setMsg("");
+      } catch (e) {
+        setMsg("Ошибка: " + e.message, "err");
+      }
+    });
 
-      document.getElementById("registerBtn").addEventListener("click", async () => {
-        const email = document.getElementById("emailInput").value.trim();
-        const pass = document.getElementById("passwordInput").value;
-        if (!email || !pass) return setMsg("Введите email и пароль (от 6 символов).", "err");
-        try {
-          await createUserWithEmailAndPassword(auth, email, pass);
-          setMsg("Аккаунт создан!", "ok");
-        } catch (e) {
-          setMsg("Ошибка: " + e.message, "err");
-        }
-      });
+    document.getElementById("registerBtn").addEventListener("click", async () => {
+      const email = document.getElementById("emailInput").value.trim();
+      const pass = document.getElementById("passwordInput").value;
+      if (!email || pass.length < 6) return setMsg("Введите email и пароль (от 6 символов).", "err");
+      try {
+        await createUserWithEmailAndPassword(auth, email, pass);
+        setMsg("Аккаунт создан!", "ok");
+      } catch (e) {
+        setMsg("Ошибка: " + e.message, "err");
+      }
+    });
 
-      document.getElementById("googleBtn").addEventListener("click", async () => {
-        try {
-          await signInWithPopup(auth, googleProvider);
-        } catch (e) {
-          setMsg("Ошибка Google: " + e.message, "err");
-        }
-      });
+    document.getElementById("googleBtn").addEventListener("click", async () => {
+      try {
+        await signInWithPopup(auth, googleProvider);
+      } catch (e) {
+        setMsg("Ошибка Google: " + e.message, "err");
+      }
+    });
 
-      document.getElementById("githubBtn").addEventListener("click", async () => {
-        try {
-          await signInWithPopup(auth, githubProvider);
-        } catch (e) {
-          setMsg("Ошибка GitHub: " + e.message, "err");
-        }
-      });
+    document.getElementById("githubBtn").addEventListener("click", async () => {
+      try {
+        await signInWithPopup(auth, githubProvider);
+      } catch (e) {
+        setMsg("Ошибка GitHub: " + e.message, "err");
+      }
+    });
 
-      document.getElementById("logoutBtn").addEventListener("click", async () => {
-        await signOut(auth);
-        setMsg("Сессия завершена.", "ok");
-      });
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
+      await signOut(auth);
+      setMsg("Сессия завершена.", "ok");
+    });
 
-      onAuthStateChanged(auth, (user) => {
-        if (user) {
-          authFormBlock.style.display = "none";
-          userPanelBlock.style.display = "flex";
-          const prov = user.providerData[0]?.providerId || "email";
-          const label = prov.includes("github") ? "GitHub" : prov.includes("google") ? "Google" : "Email";
-          navStatus.textContent = `Online · ${label}`;
-          document.getElementById("uName").textContent = user.displayName || "ynwwa";
-          document.getElementById("uEmail").textContent = user.email || "Без email";
-          document.getElementById("uUid").textContent = "UID: " + user.uid.slice(0, 14) + "...";
-          document.getElementById("copyUidBtn").onclick = () => navigator.clipboard.writeText(user.uid);
-          const av = document.getElementById("uAvatar");
-          av.innerHTML = user.photoURL
-            ? `<img src="${user.photoURL}" alt="Avatar" />`
-            : (user.displayName || user.email || "Y")[0].toUpperCase();
-        } else {
-          authFormBlock.style.display = "block";
-          userPanelBlock.style.display = "none";
-          navStatus.textContent = "Гость";
-        }
-      });
-    }
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        authFormBlock.style.display = "none";
+        userPanelBlock.style.display = "flex";
+        const prov = user.providerData[0]?.providerId || "email";
+        const label = prov.includes("github") ? "GitHub" : prov.includes("google") ? "Google" : "Email";
+        navStatus.textContent = `Online · ${label}`;
+        document.getElementById("uName").textContent = user.displayName || "ynwwa";
+        document.getElementById("uEmail").textContent = user.email || "Без email";
+        document.getElementById("uUid").textContent = "UID: " + user.uid.slice(0, 14) + "...";
+        document.getElementById("copyUidBtn").onclick = () => navigator.clipboard.writeText(user.uid);
+        const av = document.getElementById("uAvatar");
+        av.innerHTML = user.photoURL
+          ? `<img src="${user.photoURL}" alt="Avatar" />`
+          : (user.displayName || user.email || "Y")[0].toUpperCase();
+      } else {
+        authFormBlock.style.display = "block";
+        userPanelBlock.style.display = "none";
+        navStatus.textContent = "Гость";
+      }
+    });
   </script>
 </body>
 </html>
