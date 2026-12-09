@@ -768,7 +768,7 @@
       onAuthStateChanged
     } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 
-    // ЗАМЕНИ НА СВОЙ firebaseConfig ИЗ НАСТРОЕК ПРОЕКТА FIREBASE:
+   
     const firebaseConfig = {
       apiKey: "ВСТАВЬ_СВОЙ_API_KEY",
       authDomain: "ВСТАВЬ_СВОЙ_PROJECT_ID.firebaseapp.com",
@@ -789,7 +789,6 @@
     }
 
     if (firebaseConfig.apiKey.startsWith("ВСТАВЬ_")) {
-      setMsg("Подсказка: вставьте ключи firebaseConfig в index.html для активации входа.");
     } else {
       const app = initializeApp(firebaseConfig);
       const auth = getAuth(app);
